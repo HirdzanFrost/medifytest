@@ -48,6 +48,23 @@
         </select>
     </div>
 
+    <div class="form-group mt-3">
+    <label><strong>Pilih Kategori:</strong></label>
+    <div class="row">
+        @foreach($all_kategoris as $kat)
+        <div class="col-md-4">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="kategori_ids[]" 
+                       value="{{ $kat->id }}" id="kat_{{ $kat->id }}"
+                       @if($method == 'edit' && $item->kategoris->contains($kat->id)) checked @endif>
+                <label class="form-check-label" for="kat_{{ $kat->id }}">
+                    {{ $kat->nama }}
+                </label>
+            </div>
+        </div>
+        @endforeach
+    </div>
+</div>
     <div class="form-group mt-2">
         <label>Foto Barang</label>
         <input type="file" class="form-control" name="foto" accept="image/*">

@@ -32,7 +32,19 @@
                 <div class="collapse navbar-collapse" id="navbarSupportedContent">
                     <!-- Left Side Of Navbar -->
                     <ul class="navbar-nav me-auto">
+                                @auth
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{url('master-items')}}">
+                            <i class="bi bi-box"></i> {{ __('Master Items') }}
+                        </a>
+                    </li>
 
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{url('kategori-items')}}">
+                            <i class="bi bi-tags"></i> {{ __('Kategori Item') }}
+                        </a>
+                    </li>
+                @endauth
                     </ul>
 
                     <!-- Right Side Of Navbar -->

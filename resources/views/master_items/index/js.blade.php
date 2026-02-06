@@ -44,25 +44,29 @@
             success: function(results) {
                 var data = results.data
 
-                $.each(data, function(index, item) {
-                    array_temp = [];
-                    var harga_jual = item.harga_beli + item.harga_beli * item.laba / 100;
-                    harga_jual = Math.round(harga_jual)
-                    var kode = item.kode;
+               $.each(data, function(index, item) {
+    var array_temp = [];
+    var harga_jual = Math.round(item.harga_beli + (item.harga_beli * item.laba / 100));
 
-                    var html = `<a href="{{url('master-items/view/')}}/` + kode + `" class="btn btn-primary">View</a>`
+    // 1. Cek dulu kategorinya ada atau tidak agar tidak error
+    var nama_kategoris = (item.kategoris && item.kategoris.length > 0) 
+        ? item.kategoris.map(k => k.nama).join(", ") 
+        : "-"; 
 
-                    $.each(item, function(obj_name, obj_value) {
-                        if (obj_name == 'laba') return false;
-                        array_temp.push(obj_value)
-                    })
-                    array_temp.push(harga_jual)
-                    array_temp.push(item.supplier)
-                    array_temp.push(html)
+    // 2. Susun ulang urutan push agar pas dengan Header Tabel
+    array_temp.push(item.kode);          // Kolom 1
+    array_temp.push(item.nama);          // Kolom 2
+    array_temp.push(item.jenis);         // Kolom 3
+    array_temp.push(nama_kategoris);     // Kolom 4 (Kategori)
+    array_temp.push(item.harga_beli);    // Kolom 5
+    array_temp.push(harga_jual);         // Kolom 6
+    array_temp.push(item.supplier);      // Kolom 7
 
+    var btn = `<a href="{{url('master-items/view/')}}/${item.kode}" class="btn btn-primary">View</a>`;
+    array_temp.push(btn);                // Kolom 8
 
-                    dataTableObj.row.add(array_temp).draw(true);
-                });
+    dataTableObj.row.add(array_temp).draw(true);
+});
                 $('#loading-filter').hide();
             },
             error: function(xhr, textStatus, errorThrown) {

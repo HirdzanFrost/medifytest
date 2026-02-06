@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\MasterItem;
+use App\Models\KategoriItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -31,7 +32,10 @@ class MasterItemsController extends Controller
         if (!empty($hargamax)) {
             $data_search->whereRaw('(harga_beli + (harga_beli * laba / 100)) <= ?', [$hargamax]);
         }
-        $data_search = $data_search->select('kode', 'nama', 'jenis', 'harga_beli', 'laba', 'supplier')->orderBy('id')->get();
+        $data_search = $data_search->with('kategoris')
+        ->select('id', 'kode', 'nama', 'jenis', 'harga_beli', 'laba', 'supplier') // Wajib tambah 'id'
+    ->orderBy('id')
+    ->get();
 
 
         return json_encode([
@@ -42,15 +46,19 @@ class MasterItemsController extends Controller
 
     public function formView($method, $id = 0)
     {
-        if ($method == 'new') {
-            $item = [];
+       if ($method == 'new') {
+        $item = new MasterItem;
         } else {
-            $item = MasterItem::find($id);
+            // Eager load relasi kategoris agar checkbox yang sudah dipilih tercentang saat edit
+            $item = MasterItem::with('kategoris')->find($id);
         }
+
         $data['item'] = $item;
         $data['method'] = $method;
+        $data['all_kategoris'] = KategoriItem::all(); // Ambil semua data kategori
+
         return view('master_items.form.index', $data);
-    }
+        }
 
     public function singleView($kode)
     {
@@ -93,6 +101,13 @@ class MasterItemsController extends Controller
         $data_item->supplier = $request->supplier;
         $data_item->jenis = $request->jenis;
         $data_item->save();
+
+        // SIMPAN KE TABEL PIVOT (kategori_item)
+        if ($request->has('kategori_ids')) {
+            $data_item->kategoris()->sync($request->kategori_ids);
+        } else {
+            $data_item->kategoris()->detach();
+        }
 
         return redirect('master-items');
     }
