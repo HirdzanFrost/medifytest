@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\MasterItem;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class MasterItemsController extends Controller
 {
@@ -64,6 +65,21 @@ class MasterItemsController extends Controller
             $data_item = MasterItem::find($id);
             $kode = $data_item->kode;
         }
+
+        // --- LOGIC FOTO DIMULAI ---
+        if ($request->hasFile('foto')) {
+            // Jika sedang edit dan ada foto lama, kita hapus dulu file lamanya
+            if ($method != 'new' && $data_item->foto) {
+                \Storage::disk('public')->delete($data_item->foto);
+            }
+
+            // Simpan file ke storage/app/public/items
+            $path = $request->file('foto')->store('items', 'public');
+            
+            // Simpan path-nya ke kolom 'foto' yang baru kita buat
+            $data_item->foto = $path;
+        }
+        // --- LOGIC FOTO SELESAI ---
 
         $data_item->nama = $request->nama;
         $data_item->harga_beli = $request->harga_beli;

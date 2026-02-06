@@ -1,4 +1,4 @@
-<form method="POST">
+<form method="POST" enctype="multipart/form-data">
     @csrf
     @if($method == 'edit')
     <div class="form-group">
@@ -46,6 +46,19 @@
             <optio @if($selected == 'Umum') selected @endif>Umum</option>
             <optio @if($selected == 'ATK') selected @endif>ATK</option>
         </select>
+    </div>
+
+    <div class="form-group mt-2">
+        <label>Foto Barang</label>
+        <input type="file" class="form-control" name="foto" accept="image/*">
+        
+        {{-- Show preview if in edit mode and image exists --}}
+        @if($method == 'edit' && !empty($item->foto))
+            <div class="mt-2">
+                <small class="text-muted">Preview Saat Ini:</small><br>
+                <img src="{{ asset('storage/' . $item->foto) }}" width="100" class="img-thumbnail">
+            </div>
+        @endif
     </div>
 
     <button class="btn btn-primary mt-3">Submit</button>
